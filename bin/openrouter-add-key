@@ -1,0 +1,91 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+
+OPENCODE_JSON="${OPENCODE_JSON:-$HOME/.config/opencode/opencode.jsonc}"
+BRIDGE_CONFIG="${BRIDGE_CONFIG:-$HOME/.config/openrouter-bridge/config.json}"
+BRIDGE_CLI="$HOME/.local/bin/openrouter-bridge"
+
+KEY="${1:-}"
+
+if [ -z "$KEY" ]; then
+    printf 'Tempel API key OpenRouter (sk-or-v1-...): '
+    IFS= read -r KEY || true
+fi
+
+KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
+
+if [ -z "$KEY" ]; then
+    echo "[-] Key kosong. Batal." >&2
+    exit 1
+fi
+
+case "$KEY" in
+    sk-or-v1-*) ;;
+    *) echo "[-] Format salah. Key OpenRouter harus mulai 'sk-or-v1-'." >&2; exit 1 ;;
+esac
+
+if ! printf '%s' "$KEY" | grep -Eq '^sk-or-v1-[A-Za-z0-9_-]{20,}$'; then
+    echo "[-] Key keliatan kepotong / ada karakter aneh. Cek lagi." >&2
+    exit 1
+fi
+
+for f in "$OPENCODE_JSON" "$BRIDGE_CONFIG"; do
+    if [ ! -f "$f" ]; then
+        echo "[-] File gak ketemu: $f" >&2
+        echo "    Jalanin dulu: opencode repair" >&2
+        exit 1
+    fi
+done
+
+TS="$(date +%s)"
+export ORK="$KEY" OCP="$OPENCODE_JSON" BRG="$BRIDGE_CONFIG" TS
+
+python3 - <<'PY'
+import json, os, shutil, sys
+
+key = os.environ["ORK"]
+ts = os.environ["TS"]
+
+def patch(path, mutate):
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    mutate(data)
+    backup = "{}.bak.{}".format(path, ts)
+    shutil.copy2(path, backup)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    os.replace(tmp, path)
+    os.chmod(path, 0o600)
+    print("[+] Patched : {}".format(path))
+    print("    Backup  : {}".format(backup))
+
+def set_opencode(data):
+    provider = data.setdefault("provider", {})
+    orouter = provider.setdefault("openrouter", {})
+    opts = orouter.setdefault("options", {})
+    opts["baseURL"] = opts.get("baseURL") or "https://openrouter.ai/api/v1"
+    opts["apiKey"] = key
+
+def set_bridge(data):
+    data["default_api_key"] = key
+
+try:
+    patch(os.environ["OCP"], set_opencode)
+    patch(os.environ["BRG"], set_bridge)
+except json.JSONDecodeError as exc:
+    sys.stderr.write("[-] JSON rusak: {}\n    Jalanin: opencode repair\n".format(exc))
+    sys.exit(1)
+PY
+
+echo "[+] Key OpenRouter tersimpan (opencode + bridge)."
+
+if [ -x "$BRIDGE_CLI" ] && curl -s --max-time 2 "http://127.0.0.1:8085/healthz" >/dev/null 2>&1; then
+    "$BRIDGE_CLI" restart >/dev/null 2>&1 || true
+    echo "[+] Bridge di-restart, key baru kepake."
+else
+    echo "[*] Bridge belum jalan. Nanti nyalain: openrouter-bridge start"
+fi
+
+echo "[i] Aktifin dual gateway: opencode -2   (permanen: opencode mode 2)"

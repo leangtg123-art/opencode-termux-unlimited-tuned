@@ -1,0 +1,13 @@
+.env
+.env.*
+*.bak
+*.bak.*
+proxies.txt
+webui-password.txt
+*.apk
+*.aab
+*.keystore
+*.jks
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,134 @@
+#!/data/data/com.termux/files/usr/bin/bash
+BRIDGE_DIR="$HOME/.local/share/openrouter-bridge"
+SCRIPT="$BRIDGE_DIR/bridge.py"
+PID_FILE="$HOME/.local/state/openrouter-bridge/bridge.pid"
+LOG_FILE="$HOME/.local/state/openrouter-bridge/bridge.log"
+CONFIG_FILE="$HOME/.config/openrouter-bridge/config.json"
+API_URL="http://127.0.0.1:8085"
+
+get_pid() {
+    if [ -f "$PID_FILE" ]; then
+        local pid
+        pid=$(cat "$PID_FILE" 2>/dev/null)
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            echo "$pid"
+            return 0
+        fi
+    fi
+    local found
+    found=$(pgrep -f "$SCRIPT" | head -n 1)
+    if [ -n "$found" ]; then
+        echo "$found" > "$PID_FILE"
+        echo "$found"
+        return 0
+    fi
+    return 1
+}
+
+start_bridge() {
+    if get_pid >/dev/null 2>&1; then
+        echo "[*] OpenRouter Bridge is already running (PID: $(get_pid))"
+        return 0
+    fi
+    mkdir -p "$(dirname "$PID_FILE")"
+    echo "[*] Starting OpenRouter Bridge daemon on 127.0.0.1:8085..."
+    nohup python3 "$SCRIPT" >> "$LOG_FILE" 2>&1 &
+    local new_pid=$!
+    echo "$new_pid" > "$PID_FILE"
+    sleep 1
+
+    local max_wait=5
+    local waited=0
+    while [ $waited -lt $max_wait ]; do
+        if curl -s --max-time 1 "$API_URL/healthz" >/dev/null 2>&1; then
+            local egress
+            egress=$(curl -s "$API_URL/healthz" | jq -r '.active_egress // "direct"' 2>/dev/null)
+            echo "[+] OpenRouter Bridge active (PID: $new_pid, Egress: $egress)"
+            return 0
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+    echo "[-] Bridge failed to start. Check logs at: $LOG_FILE"
+    exit 1
+}
+
+stop_bridge() {
+    local pid
+    pid=$(get_pid 2>/dev/null) || true
+    if [ -n "$pid" ]; then
+        echo "[*] Stopping OpenRouter Bridge (PID: $pid)..."
+        kill "$pid" 2>/dev/null || true
+        sleep 1
+        kill -9 "$pid" 2>/dev/null || true
+        rm -f "$PID_FILE"
+        echo "[+] Bridge stopped."
+    else
+        echo "[*] Bridge is not running."
+    fi
+}
+
+status_bridge() {
+    local pid
+    pid=$(get_pid 2>/dev/null) || true
+    if [ -n "$pid" ]; then
+        echo "[+] OpenRouter Bridge: RUNNING (PID: $pid)"
+        local health
+        health=$(curl -s --max-time 2 "$API_URL/healthz" 2>/dev/null)
+        if [ -n "$health" ]; then
+            local egress target
+            egress=$(echo "$health" | jq -r '.active_egress' 2>/dev/null)
+            target=$(echo "$health" | jq -r '.target' 2>/dev/null)
+            echo "    Active Egress: $egress"
+            echo "    Target URL   : $target"
+            echo "    Local Base   : $API_URL/v1"
+        else
+            echo "    Health Check : Initializing or unreachable"
+        fi
+    else
+        echo "[-] OpenRouter Bridge: STOPPED"
+    fi
+}
+
+test_chat() {
+    local model="${1:-liquid/lfm-2.5-2.6b:free}"
+    echo "[*] Testing completion through bridge with model '$model'..."
+    curl -s -N -H "Content-Type: application/json" \
+         -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"Ping.\"}],\"stream\":true,\"max_tokens\":15}" \
+         "$API_URL/v1/chat/completions" | while read -r line; do
+             if [[ "$line" =~ ^data:\ (.*) ]]; then
+                 local json_data="${BASH_REMATCH[1]}"
+                 if [ "$json_data" = "[DONE]" ]; then
+                     echo -e "\n[+] Stream completed successfully."
+                     break
+                 fi
+                 local content
+                 content=$(echo "$json_data" | jq -r '.choices[0].delta.content // empty' 2>/dev/null)
+                 if [ -n "$content" ]; then
+                     echo -n "$content"
+                 fi
+             fi
+         done
+    echo ""
+}
+
+show_logs() {
+    if [ -f "$LOG_FILE" ]; then
+        tail -n 35 "$LOG_FILE"
+    else
+        echo "[-] No log file found at $LOG_FILE"
+    fi
+}
+
+case "$1" in
+    start)   start_bridge ;;
+    stop)    stop_bridge ;;
+    restart) stop_bridge; sleep 1; start_bridge ;;
+    status)  status_bridge ;;
+    test)    test_chat "$2" ;;
+    logs)    show_logs ;;
+    *)
+        echo "Usage: openrouter-bridge {start|stop|restart|status|test [model]|logs}"
+        exit 1
+        ;;
+esac

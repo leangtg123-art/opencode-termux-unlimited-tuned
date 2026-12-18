@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "repo": "leangtg123-art/opencode-termux-unlimited-tuned",
+  "version": "1.0.0",
+  "version_code": 1,
+  "released_at": "2026-12-18",
+  "release_page": "https://github.com/leangtg123-art/opencode-termux-unlimited-tuned/releases/tag/v1.0.0",
+  "apk_url": "",
+  "apk_sha256": "",
+  "notes": "Initial tuned profile release: crt-amber + cyberounk theme config, Matrix Emerald Termux colors, Fira Code Bold, default Mode 1, tuned WARP proxy config, no context-guard plugin, no shipped API keys."
+}

@@ -1,0 +1,301 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-unlimited-proxy/deepseek-v4.1-flash-free",
+  "compaction": {
+    "auto": false,
+    "prune": false
+  },
+  "theme_config": {
+    "crt-amber": {
+      "dark": {
+        "primary": "#ffb000",
+        "secondary": "#ff7a00",
+        "accent": "#ffe066",
+        "error": "#ff4d3d",
+        "warning": "#ff7a00",
+        "info": "#ffd166",
+        "success": "#9dff70",
+        "border": "#3a2a12",
+        "borderActive": "#ffb00055",
+        "borderFocus": "#ffb000",
+        "background": "#0d0904",
+        "backgroundPanel": "#150e06",
+        "backgroundElement": "#1f1509",
+        "text": "#ffe8c2",
+        "textMuted": "#8a6d45",
+        "editor": {
+          "background": "#0d0904",
+          "foreground": "#ffe8c2",
+          "activeLine": "#1a1207",
+          "selection": "#ffb00033",
+          "lineHighlight": "#1a1207",
+          "cursor": "#ffb000"
+        },
+        "syntax": {
+          "attribute": "#ffe066",
+          "comment": "#6b532f",
+          "constant": "#ff7a00",
+          "function": "#ffd166",
+          "keyword": "#ffb000",
+          "number": "#ff7a00",
+          "operator": "#ffe066",
+          "punctuation": "#8a6d45",
+          "string": "#9dff70",
+          "tag": "#ff4d3d",
+          "type": "#ffd166"
+        },
+        "diff": {
+          "added": {
+            "background": "#9dff701a"
+          },
+          "removed": {
+            "background": "#ff4d3d1a"
+          }
+        }
+      },
+      "light": {
+        "primary": "#a05e00",
+        "secondary": "#b34700",
+        "accent": "#8a6d00",
+        "error": "#b32418",
+        "warning": "#b34700",
+        "info": "#8a6d00",
+        "success": "#4d7a1e",
+        "border": "#e0d2b8",
+        "borderActive": "#a05e0055",
+        "borderFocus": "#a05e00",
+        "background": "#faf5ea",
+        "backgroundPanel": "#f0e8d8",
+        "backgroundElement": "#e5dac4",
+        "text": "#2b1f0e",
+        "textMuted": "#8a6d45"
+      }
+    },
+    "cyberounk": {
+      "dark": {
+        "primary": "#ff2d95",
+        "secondary": "#9b59b6",
+        "accent": "#00d4ff",
+        "error": "#ff5252",
+        "warning": "#ffa726",
+        "info": "#26c6da",
+        "success": "#4caf50",
+        "border": "#1a1a2e",
+        "borderActive": "#ff2d9555",
+        "borderFocus": "#ff2d95",
+        "background": "#0d0d1e",
+        "backgroundPanel": "#1a1a2e",
+        "backgroundElement": "#2d2d3a",
+        "text": "#e0e0f0",
+        "textMuted": "#8888aa",
+        "editor": {
+          "background": "#0d0d1e",
+          "foreground": "#e0e0f0",
+          "activeLine": "#14141f",
+          "selection": "#ff2d9533",
+          "lineHighlight": "#14141f",
+          "cursor": "#ff2d95"
+        },
+        "syntax": {
+          "attribute": "#00d4ff",
+          "comment": "#666699",
+          "constant": "#ff5252",
+          "function": "#ff2d95",
+          "keyword": "#ff2d95",
+          "number": "#ff5252",
+          "operator": "#00d4ff",
+          "punctuation": "#8888aa",
+          "string": "#4caf50",
+          "tag": "#ff5252",
+          "type": "#ff2d95"
+        },
+        "diff": {
+          "added": {
+            "background": "#4caf501a"
+          },
+          "removed": {
+            "background": "#ff52521a"
+          }
+        }
+      },
+      "light": {
+        "primary": "#7b1fa2",
+        "secondary": "#9c27b0",
+        "accent": "#03a9f4",
+        "error": "#e53935",
+        "warning": "#f9a825",
+        "info": "#26c6da",
+        "success": "#4caf50",
+        "border": "#e8eaf6",
+        "borderActive": "#7b1fa255",
+        "borderFocus": "#7b1fa2",
+        "background": "#fafafa",
+        "backgroundPanel": "#f5f5f5",
+        "backgroundElement": "#eeeeee",
+        "text": "#212121",
+        "textMuted": "#777799"
+      }
+    }
+  },
+  "permission": {
+    "*": "allow",
+    "bash": "allow",
+    "read": "allow",
+    "write": "allow",
+    "edit": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "websearch": "allow"
+  },
+  "provider": {
+    "opencode-unlimited-proxy": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "opencode-unlimited-proxy",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local-test-key"
+      },
+      "models": {
+        "deepseek-v4.1-flash-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "big-pickle": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "nemotron-3.5-lightning-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "nemotron-3.5-super-vl-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "mimo-v2.6-flash-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "flint-v1.1-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "hy4-flash-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "iceman-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "muse-ember-1.1-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        },
+        "subq-savant-1.4-free": {
+          "limit": {
+            "context": 60000,
+            "output": 8000
+          }
+        }
+      }
+    },
+    "openrouter": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "openrouter",
+      "options": {
+        "baseURL": "https://openrouter.ai/api/v1"
+      },
+      "models": {
+        "anthropic/claude-3.7-sonnet": {},
+        "anthropic/claude-3.5-sonnet": {},
+        "openai/gpt-4o": {},
+        "openai/o3-mini": {},
+        "deepseek/deepseek-chat": {},
+        "google/gemini-2.5-pro": {},
+        "meta-llama/llama-3.3-70b-instruct": {},
+        "recursive/flint-v1.0:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "nvidia/nemotron-3.5-lightning:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "nvidia/nemotron-3.5-super-vl:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "nvidia/nemotron-3-ultra-550b-a55b:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "google/gemma-4-31b-it:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "cohere/north-mini-code:free": {
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    },
+    "groq": {
+      "name": "Groq",
+      "options": {
+        "baseURL": "https://api.groq.com/openai/v1"
+      },
+      "models": {
+        "openai/gpt-oss-120b": {
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          }
+        },
+        "openai/gpt-oss-20b": {
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          }
+        },
+        "qwen/qwen3.8-27b": {
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+}
